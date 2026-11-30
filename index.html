@@ -18,7 +18,7 @@
 </center>
 
 <button class = "ButtonCheckoutDesign" @click="toggleCheckout" :disabled="numberOfItems === 0" >
-    <i class="fa fa-shopping-cart" aria-hidden="true"></i> Checkout ({{numberOfItems}})
+    <i class="fa fa-shopping-cart" aria-hidden="true"></i> Cart Basket ({{numberOfItems}})
 </button>
 
 <template v-if="!displayCart">
@@ -36,25 +36,45 @@
 </div>
 </template>
 
-<div id = "app" v-else>
-
+<div class = "FormBorder" id = "app" v-else>
     <center>
+    <h1>Checkout Page for Subject Lessons</h1>
+    </center>
+
+    <ui>
+        <center>
+        <li v-for="error in errors">{{error}}</li>
+        </center>
+    </ui>
+
+    <form @submit.prevent="submitForm">
+    <center>
+    <h3>Form input</h3>
     <p>First name: <input v-model="firstname"></p>
     <p>Last name: <input v-model="lastname"></p>
     <p>Phone number: <input v-model="phonenumber"></p>
-    <center>
 
-    <button :disabled = "CheckoutButtonDisabled" class = "CheckoutButtonSubmit"> Checkout Submit </button>
-
+    <button type="submit" :disabled = "CheckoutButtonDisabled" class = "CheckoutButtonSubmit">Checkout Submit</button>
     
-    <h1>Checkout Page for Subject Lessons</h1>
-    
-    <h1>Order items - Name</h1>
-    <h1>Order items - Phone number</h1>
+    <h1>Summary Order Items for {{fullname}}</h1>
+    <div v-for="subject in SchoolSubjects" :key="subject.id">
+        <div v-if="HiddenSubjectValue(subject.id)"> 
+            <p>Number of {{subject.name}} lessons in your cart: {{countInCart(subject.id)}}
+            The total price of {{subject.name}} in cart your cart is (£{{subject.price}} x {{countInCart(subject.id)}})
+            <br>
+            Total amount: (£{{totalamount(subject)}})</p>
 
-    <button class = "BackButton" @click="goback"> Back
-        
-    </button>
+    <h1>Remove</h1>
+    <button type = "button" class = "RemoveButton" @click="RemoveSubjectCart(subject.id)">Remove</button>
+    
+    </div>
+    </div>
+
+    <h1>To return to the Subject shopping page, click on the back button</h1>
+    <button type = "button" class = "BackButton" @click="goback"> Back </button>
+    
+    </center>
+    </form>
 
 </div>
 
@@ -69,6 +89,7 @@
             firstname: "",
             lastname: "",
             phonenumber: "",
+            count: 0,
             message: 'Hello',
             message2: "Here is the list of all our school subjects avaliable",
             cart: [],
@@ -153,23 +174,24 @@
                 },
                 {
                     id: 9,
-                    name: "Subject 9: Design and Technology",
+                    name: "Subject 9: Design and Technology (DT)",
                     description: "Design and Technology (DT) is about designing, creating and developing practical products using creativity, technical knowledge, materials and problem-solving skills to meet everyday needs.",
+                    Location: "Hendon, United Kingdom",
                     price: 100,
-                    image: 'School Images/.png',
+                    image: 'School Images/Design and Technology.png',
                     avaliability: 5,
                 },
                 {
                     id: 10,
-                    name: "Subject 10: Design and Technology",
+                    name: "Subject 10: Physical Education (PE)",
                     description: "Physical Education (PE) is about developing physical fitness, learning sports skills and understanding the importance of exercise, teamwork and a healthy lifestyle",
+                    Location: "Hendon, United Kingdom",
                     price: 100,
-                    image: 'School Images/.png',
+                    image: 'School Images/Physical Education.png',
                     avaliability: 5,
                 },
         ]
-        }
-        },
+        }},
 
         computed: {
             canAddToCart(subject) {
@@ -184,8 +206,25 @@
             fullname(){
                 return this.firstname + " " + this.lastname;
             },
-            phonenumber(){
-                return this.phonenumber;
+            errors(){
+                const errors = [];
+                const validationRegex = /^\d{11}$/;
+                if (!this.firstname){
+                    errors.push("First name required");
+                }
+                if (!this.lastname) {
+                    errors.push("Last name required");
+                }
+                if (!this.phonenumber){
+                    errors.push("Phone number required")
+                }
+                if (!this.phonenumber.match(validationRegex)){
+                    errors.push("Phone number has to be exactly 11 numbers required")
+                }
+                return errors;
+            },
+            CheckoutButtonDisabled(){
+                return this.errors.length > 0;
             }
         },
 
@@ -193,7 +232,6 @@
             goback(){
                 this.displayCart = false;
             },
-
             toggleCheckout() {
                 this.displayCart = !this.displayCart;
             },
@@ -203,6 +241,36 @@
                     this.cart.push(subject.id);
                     subject.avaliability--;
                 }
+            },
+
+            submitForm(){
+                alert("Your order has been confirmed")
+                this.cart = [];
+            },
+
+            countInCart(id){
+                let count = 0;
+                for (const item of this.cart) {
+                    if (item == id)
+                    count ++
+                }
+                return count;
+            },
+
+            HiddenSubjectValue(id){
+                if (this.countInCart(id) == 0){
+                    return false;
+            }
+            return true;
+            },
+
+            totalamount(subject){
+                return subject.price * this.countInCart(subject.id);
+            },
+
+            RemoveSubjectCart(id){
+                this.cart.splice(this.cart.indexOf(id), 1)
+                this.SchoolSubjects[id - 1].avaliability ++
             }
         }
         })
@@ -277,14 +345,14 @@
     }
 
     .Image9{
-        width: 300px;
+        width: 400px;
         height: 300px;
         position: relative;   
         left: 110px;
     }
 
     .Image10{
-        width: 300px;
+        width: 400px;
         height: 300px;
         position: relative;   
         left: 110px;
@@ -340,14 +408,14 @@
 
     .Subject9{
         position: relative;
-        left: 780px;
-        top: -1905px;
+        left: 50px;
+        top: -1800px;
     }
 
     .Subject10{
         position: relative;
         left: 780px;
-        top: -1905px;
+        top: -2470px;
     }
 
     #groove1 {
@@ -410,14 +478,14 @@
         border-width: 15px;
         width: 560px;
         border-style: groove;
-        border-color: #e90de1
+        border-color: #e99b0c
     }
 
     #groove10 {
         border-width: 15px;
         width: 560px;
         border-style: groove;
-        border-color: #e90de1
+        border-color: #065173
     }
 
     .ButtonCheckoutDesign{
@@ -440,6 +508,13 @@
         left: 230px
     }
 
+    .FormBorder{
+        border-width: 15px;
+        width: 560px;
+        border-style: groove;
+        border-color: #36b90a;
+    }
+
     .BackButton{
         background-color: #4d2502;
         color: black;
@@ -457,7 +532,17 @@
         font-size: 16px;
         cursor: pointer;
         position: relative;
-        left: 80px
+        left: 30px
+    }
+
+    .RemoveButton{
+        background-color: #9b0606;
+        color: black;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        position: relative;
+        left: 10px
     }
 
 </style>
