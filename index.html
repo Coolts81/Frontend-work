@@ -65,7 +65,7 @@
             Total amount: (£{{totalamount(subject)}})</p>
 
     <h1>Remove</h1>
-    <button type = "button" class = "RemoveButton" @click="RemoveSubjectCart(subject.id)">Remove</button>
+    <button type = "button" class = "RemoveButton" @click="RemoveSubjectCart(subject)">Remove</button>
     
     </div>
     </div>
@@ -200,9 +200,6 @@
             numberOfItems:function(){
                 return this.cart.length;
             },
-            CheckoutButtonDisabled(){
-                return !this.firstname || !this.lastname || !this.phonenumber;
-            },
             fullname(){
                 return this.firstname + " " + this.lastname;
             },
@@ -268,9 +265,9 @@
                 return subject.price * this.countInCart(subject.id);
             },
 
-            RemoveSubjectCart(id){
-                this.cart.splice(this.cart.indexOf(id), 1)
-                this.SchoolSubjects[id - 1].avaliability ++
+            RemoveSubjectCart(subject){
+                this.cart.splice(this.cart.indexOf(subject.id), 1)
+                subject.avaliability ++
             }
         }
         })
