@@ -22,6 +22,22 @@
 </button>
 
 <template v-if="!displayCart">
+<center>
+<h3>Choose what you want to sort by either price, avaliability, location or name</h3>
+<select v-model="SortType">
+    <option disabled value = "unknown">Choose</option>
+    <option value="price">Price</option>
+    <option value="avaliability">Avaliability</option>
+    <option value="Location">Location</option>
+    <option value="name">Name</option>
+</select>
+
+<input type="radio" id="increasing" :value="true" v-model="increasingLessons">
+<label for="increasing">Increasing</label>
+<input type="radio" id="decreasing" :value="false" v-model="increasingLessons">
+<label for="decreasing">Decreasing</label>
+</center>
+
 <div v-for="subject in sortedLessons"
     :id = "'groove' + subject.id"
     :class = "LessonBox">
@@ -90,11 +106,12 @@
             lastname: "",
             phonenumber: "",
             increasingLessons: true,
-            decreasingLessons: false,
+            sortType: "price",
             count: 0,
             message: 'Hello',
             message2: "Here is the list of all our school subjects avaliable",
             cart: [],
+            options: [],
             displayCart: false,
             SchoolSubjects:[]
         }},
@@ -131,12 +148,28 @@
                 return errors;
             },
 
-            sortedLessons(){
-                return this.SchoolSubjects.sort(function(a,b){
-                    return a.price - b.price;
-                })
-            },
+            sortedLessons:function(){
 
+                let key = this.sortType;
+
+                function compare(a, b) {
+                    if (a[key] < b[key]) {
+                        return -1;
+                    }
+                    if (a[key] > b[key]) {
+                        return 1;
+                    }
+                    return 0;
+                }
+                
+                let copy = this.SchoolSubjects.sort(compare);
+                
+                if (this.increasingLessons == false){
+                    copy.reverse();
+                }
+                return copy;
+                },  
+            
             CheckoutButtonDisabled(){
                 return this.errors.length > 0;
             }
@@ -411,8 +444,6 @@
         margin: 30px auto;
         clear: both;
     }
-
-    
 
 </style>
 
