@@ -38,11 +38,12 @@
 <label for="decreasing">Decreasing</label>
 </center>
 
+<center>
 <div v-for="subject in sortedLessons"
     :id = "'groove' + subject.id"
     :class = "LessonBox">
     <h1>{{subject.name}}</h1>
-    <img :class="'Image' + subject.id" v-bind:src="subject.image">
+    <img :class="'Image' + subject.id" v-bind:src="subjectImageDirect(subject)">
     <h4>{{subject.description}}</h4>
     <h4>{{subject.description2}}</h4>
     <h4>Location: {{subject.Location}}</h4>
@@ -51,6 +52,7 @@
     <button class = "CartButtonDesign" v-on:click="addToCart(subject)" v-bind:disabled="!canAddToCart(subject)">Add to Cart</button>
 </div>
 </template>
+</center>
 
 <div class = "FormBorder" id = "app" v-else>
     <center>
@@ -97,6 +99,7 @@
 </div>
 
 <script type="module">
+    const SCHOOL_SUBJECTS_URL = "http://localhost:3000";
     const {createApp} = Vue
     const myApp = createApp({
 
@@ -221,10 +224,15 @@
             },
 
             async fetchData(){
-                const url = "http://localhost:3000/lessons";
+                const url = SCHOOL_SUBJECTS_URL + "/lessons";
                 let response = await (fetch(url));
                 this.SchoolSubjects = await response.json();
             },
+
+            subjectImageDirect(subject){
+                return SCHOOL_SUBJECTS_URL +"/" + subject.image;
+            },
+
         }
         })
         myApp.mount('#mydiv')
