@@ -193,7 +193,8 @@
                 }
             },
 
-            submitForm(){
+            async submitForm(){
+                await this.postSubjectOrder();
                 alert("Your order has been successfully confirmed and placed. Thanks!")
                 this.cart = [];
             },
@@ -233,6 +234,24 @@
                 return SCHOOL_SUBJECTS_URL +"/" + subject.image;
             },
 
+            async postSubjectOrder(){
+                const url = SCHOOL_SUBJECTS_URL + "/subjectorders";
+                const order = {
+                    firstname: this.firstname,
+                    lastname: this.lastname,
+                    phonenumber: this.phonenumber,
+                    cartID: this.cart,
+                };
+
+                const options = {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(order)
+                };
+                let response = await (fetch(url, options));
+            },
         }
         })
         myApp.mount('#mydiv')
@@ -253,70 +272,60 @@
         width:300px;
         height:300px;
         position: relative;   
-        left: 110px;
     }
 
     .Image2{
         width: 300px;
         height: 300px;
         position: relative;   
-        left: 110px;
     }
 
     .Image3{
         width: 300px;
         height: 300px;
         position: relative;   
-        left: 110px;
     }
 
     .Image4{
         width: 300px;
         height: 300px;
         position: relative;   
-        left: 110px;
     }
 
     .Image5{
         width: 400px;
         height: 300px;
         position: relative;   
-        left: 80px;
     }
     
     .Image6{
         width: 400px;
         height: 300px;
         position: relative;   
-        left: 80px;
     }
 
     .Image7{  
         width: 400px;
         height: 300px;
         position: relative;  
-        left: 80px;
     }
 
     .Image8{
         width: 300px;
         height: 300px;
         position: relative;   
-        left: 110px;
     }
 
     .Image9{
         width: 400px;
         height: 300px;
         position: relative;   
-        left: 110px;
     }
 
     .Image10{
         width: 400px;
         height: 300px;
         position: relative;   
-        left: 110px;
     }
 
     #groove1 {
@@ -406,7 +415,7 @@
         font-size: 16px;
         cursor: pointer;
         position: relative;
-        left: 230px
+        left: -5px;
     }
 
     .FormBorder{
@@ -451,6 +460,7 @@
         max-width: 90%;
         margin: 30px auto;
         clear: both;
+        align-items: center;
     }
 
 </style>
