@@ -14,7 +14,6 @@
 <h1 class="introtitle">{{message}}</h1>
 <center>
 <p>{{ message2 }}</p>
-<p>{{ CartMessage }}</p>
 </center>
 
 <button class = "ButtonCheckoutDesign" @click="toggleCheckout" :disabled="numberOfItems === 0" >
@@ -41,7 +40,7 @@
 <center>
 <div v-for="subject in sortedLessons"
     :id = "'groove' + subject.id"
-    :class = "LessonBox">
+    class = "LessonBox">
     <h1>{{subject.name}}</h1>
     <img :class="'Image' + subject.id" v-bind:src="subjectImageDirect(subject)">
     <h4>{{subject.description}}</h4>
